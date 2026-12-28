@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#07132c" />
   <meta name="description" content="Portal Perpustakaan Digital Litbang Badan Pengurus Pusat Gereja Perhimpunan Injili Baptis Indonesia (BPP GPIBI)." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pustaka GPIBI" />
   <title>Perpustakaan Digital — Litbang BPP GPIBI</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
@@ -200,6 +207,48 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <!-- PWA Install Banner -->
+  <div id="install-banner" class="hidden bg-[#e2be6c] text-[#050d20] border-b border-[#c89b3c]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <i data-lucide="smartphone" class="w-4 h-4 shrink-0"></i>
+        <p class="text-xs sm:text-sm font-semibold truncate" id="install-banner-text">
+          Pasang Perpustakaan Digital GPIBI di layar utama HP Anda
+        </p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="install-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[#050d20] text-white text-xs font-bold hover:bg-[#0b1c43] transition-colors cursor-pointer">
+          Install ke HP
+        </button>
+        <button id="install-dismiss-btn" type="button" aria-label="Tutup banner install" class="p-1.5 rounded-lg hover:bg-[#050d20]/10 transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Safari Install Guide Modal -->
+  <div id="ios-install-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
+    <div class="bg-white dark:bg-[#0b1938] rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden modal-animate border border-slate-200 dark:border-slate-700">
+      <div class="px-5 py-4 bg-[#0b1c43] text-white flex items-center justify-between gap-3">
+        <h2 id="ios-modal-title" class="font-editorial text-base font-bold">Pasang di iPhone / iPad</h2>
+        <button id="ios-modal-close" type="button" aria-label="Tutup" class="p-1 rounded-lg text-white/75 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-sm text-slate-700 dark:text-slate-200">
+        <p class="leading-relaxed">Ikuti 2 langkah singkat di browser <strong>Safari</strong>:</p>
+        <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+          <li>Ketuk ikon <strong>Bagikan (Share)</strong> di bagian bawah layar Safari.</li>
+          <li>Pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>, lalu ketuk <strong>Tambah</strong>.</li>
+        </ol>
+        <button id="ios-modal-ok" type="button" class="w-full mt-2 py-2.5 rounded-xl bg-[#0b1c43] text-white text-sm font-semibold hover:bg-[#132d68] transition-colors">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
 
   <!-- Luxury Institutional Hero -->
   <header class="hero-luxury text-white relative overflow-hidden">
@@ -1555,6 +1604,84 @@
     dom.backToTopBtn.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+
+
+    // === PWA Install & Service Worker ===
+    let deferredInstallPrompt = null;
+    const installBanner = document.getElementById('install-banner');
+    const installBtn = document.getElementById('install-btn');
+    const installDismissBtn = document.getElementById('install-dismiss-btn');
+    const installBannerText = document.getElementById('install-banner-text');
+    const iosModal = document.getElementById('ios-install-modal');
+    const iosModalClose = document.getElementById('ios-modal-close');
+    const iosModalOk = document.getElementById('ios-modal-ok');
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    const isSafari = /^((?!chrome|android).)*safari/i.test(window.navigator.userAgent);
+
+    let installDismissed = false;
+    try { installDismissed = sessionStorage.getItem('gpibi_install_dismissed') === '1'; } catch (e) {}
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone && !installDismissed && installBanner) {
+        installBannerText.textContent = 'Pasang Perpustakaan Digital GPIBI di layar utama HP Anda';
+        installBtn.textContent = 'Install ke HP';
+        installBanner.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+    });
+
+    if (isIOS && isSafari && !isStandalone && !installDismissed && installBanner) {
+      installBannerText.textContent = 'Tambahkan ikon Perpustakaan Digital GPIBI ke layar iPhone';
+      installBtn.textContent = 'Cara Pasang';
+      installBanner.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          try {
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice.outcome === 'accepted') {
+              installBanner.classList.add('hidden');
+              showToast('Aplikasi sedang dipasang ke HP Anda');
+            }
+          } catch (e) {}
+          deferredInstallPrompt = null;
+        } else if (isIOS) {
+          iosModal.classList.remove('hidden');
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+    }
+
+    if (installDismissBtn) {
+      installDismissBtn.addEventListener('click', () => {
+        installBanner.classList.add('hidden');
+        try { sessionStorage.setItem('gpibi_install_dismissed', '1'); } catch (e) {}
+      });
+    }
+
+    function closeIosModal() { if (iosModal) iosModal.classList.add('hidden'); }
+    if (iosModalClose) iosModalClose.addEventListener('click', closeIosModal);
+    if (iosModalOk) iosModalOk.addEventListener('click', closeIosModal);
+    if (iosModal) iosModal.addEventListener('click', (e) => { if (e.target === iosModal) closeIosModal(); });
+
+    window.addEventListener('appinstalled', () => {
+      if (installBanner) installBanner.classList.add('hidden');
+      showToast('Perpustakaan Digital GPIBI berhasil terpasang!');
+    });
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
 
     // Apply initial theme & render
     applyTheme(state.theme);
