@@ -1,26 +1,39 @@
 {
+  "id": "./",
   "name": "Perpustakaan Digital Litbang BPP GPIBI",
   "short_name": "Pustaka GPIBI",
   "description": "Portal Perpustakaan Digital Litbang Badan Pengurus Pusat Gereja Perhimpunan Injili Baptis Indonesia (BPP GPIBI).",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f2557",
-  "theme_color": "#0f2557",
+  "background_color": "#0b1c43",
+  "theme_color": "#0b1c43",
   "lang": "id",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
